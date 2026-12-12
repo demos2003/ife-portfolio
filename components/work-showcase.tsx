@@ -2,9 +2,6 @@
 
 import { useState, useEffect } from "react"
 import Image from "next/image"
-import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { ArrowRight, Loader2, Play, Youtube, Smartphone, FileVideo, RefreshCw} from "lucide-react"
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
@@ -84,168 +81,130 @@ export function WorkShowcase() {
   }
 
   return (
-    <section id="work" className="pt-24 pb-20 md:pt-32 md:pb-32 min-h-screen relative flex flex-col items-center bg-gradient-to-br from-background/80 via-background/60 to-background/80 backdrop-blur-lg dark:from-background/90 dark:via-background/70 dark:to-background/90">
-     
-      <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="w-full rounded-3xl border border-white/10 bg-white/10 dark:bg-white/5 backdrop-blur-2xl shadow-2xl p-6 sm:p-8 md:p-10">
-          <div className="max-w-6xl mx-auto">
-          {/* Header */}
-          <div className="text-center mb-12 animate-fade-in-up">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-bold mb-4 text-balance">My Work</h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto text-balance">
-              A collection of video projects showcasing creative storytelling and strategic content
-            </p>
+    <section id="work" className="relative border-t border-border py-24 md:py-36">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h2 className="display text-[clamp(3.5rem,11vw,10rem)]">My work</h2>
+              <p className="mt-5 max-w-lg text-lg text-muted-foreground">
+                A collection of video projects showcasing creative storytelling and strategic content.
+              </p>
+            </div>
+            <div className="timecode text-sm text-muted-foreground" aria-live="polite">
+              {isLoaded ? String(filteredItems.length).padStart(2, "0") : "--"} clips
+            </div>
           </div>
 
-          {/* Filter Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-3 mb-12 animate-fade-in">
+          {/* Filter tracks */}
+          <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-border" role="tablist" aria-label="Filter work by type">
             {filterOptions.map((option) => (
-              <Button
+              <button
                 key={option.value}
-                variant={filter === option.value ? "default" : "outline"}
+                role="tab"
+                aria-selected={filter === option.value}
                 onClick={() => setFilter(option.value)}
-                className="transition-all duration-300"
+                className={`relative -mb-px h-12 border-b-2 text-sm font-semibold transition-colors ${
+                  filter === option.value
+                    ? "border-primary text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                }`}
               >
                 {option.label}
-              </Button>
+              </button>
             ))}
-
-            {/* Refresh Button */}
-            <Button
-              variant="outline"
-              size="icon"
+            <button
               onClick={() => loadWorkItems(true)}
               disabled={isRefreshing}
-              className="transition-all duration-300"
+              className="ml-auto inline-flex h-12 w-10 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
               title="Refresh work items"
+              aria-label="Refresh work items"
             >
-              <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-            </Button>
+              <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
+            </button>
           </div>
 
-          {/* Work Grid */}
           {!isLoaded ? (
-            <div className="flex items-center justify-center py-20">
-              <div className="text-center">
-                <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
-                <p className="text-muted-foreground">Loading projects...</p>
-              </div>
+            <div className="grid gap-5 pt-10 md:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+              {[0, 1, 2].map((n) => (
+                <div key={n} className="aspect-video animate-pulse rounded-xl bg-muted" />
+              ))}
             </div>
           ) : filteredItems.length === 0 ? (
-            <div className="text-center py-20 animate-fade-in">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-4">
-                <Play className="h-8 w-8" />
-              </div>
-              <h3 className="text-2xl font-semibold mb-2">No work items yet</h3>
-              <p className="text-muted-foreground">
+            <div className="py-24">
+              <p className="display text-5xl text-muted-foreground md:text-7xl">Nothing on the timeline yet</p>
+              <p className="mt-4 text-muted-foreground">
                 {filter === "all"
-                  ? "No visible projects yet. Check back soon for new content!"
+                  ? "No visible projects yet. Check back soon for new content."
                   : `No visible ${filter} projects found. Try a different filter.`}
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            <div className="grid grid-cols-1 gap-x-5 gap-y-12 pt-10 md:grid-cols-2 lg:grid-cols-3">
               {filteredItems.map((item, index) => {
                 const Icon = getIcon(item.type)
                 const isShortForm = item.type === "short-form" && !!item.url
+                const hasEmbed = !!item.thumbnailUrl && (item.thumbnailUrl.includes("embed") || item.thumbnailUrl.includes("instagram.com"))
+                const featured = index === 0 && filteredItems.length > 2
+                const open = () => (isShortForm ? window.open(item.url as string, "_blank", "noopener,noreferrer") : handleVideoPreview(item))
                 return (
-                  <Card
-                    key={item.id}
-                    className={`group overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-white/10 bg-white/10 dark:bg-white/5 backdrop-blur-xl ${
-                      isShortForm ? "cursor-pointer" : ""
-                    } ${
-                      isLoaded ? "animate-scale-in" : "opacity-0"
-                    }`}
-                    style={{ animationDelay: `${index * 50}ms` }}
-                    onClick={isShortForm ? () => window.open(item.url as string, '_blank', 'noopener,noreferrer') : undefined}
-                    role={isShortForm ? "link" : undefined}
-                    aria-label={isShortForm ? `${item.title} - open project` : undefined}
-                  >
-                      {/* Media Preview */}
-                      <div className="relative w-full h-48 bg-muted/50 overflow-hidden flex items-center justify-center">
-                        {item.type === 'carousel' && Array.isArray(item.images) && item.images.length > 0 ? (
-                          <Image
-                            src={item.images[0]}
-                            alt={item.title}
-                            fill
-                            className="object-contain"
-                          />
-                        ) : item.thumbnailUrl && (item.thumbnailUrl.includes('embed') || item.thumbnailUrl.includes('instagram.com')) ? (
-                          <iframe
-                            src={item.thumbnailUrl}
-                            title={item.title}
-                            className="w-full h-full max-w-full max-h-full"
-                            frameBorder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                          />
-                        ) : item.thumbnailUrl ? (
-                          <Image
-                            src={item.thumbnailUrl}
-                            alt={item.title}
-                            fill
-                            className="object-contain"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-accent/20">
-                            <Icon className="h-12 w-12 text-primary" />
-                          </div>
-                        )}
+                  <article key={item.id} className={`group ${featured ? "md:col-span-2 lg:col-span-2" : ""}`}>
+                    <div
+                      className="relative aspect-video w-full cursor-pointer overflow-hidden rounded-xl bg-muted"
+                      onClick={hasEmbed ? undefined : open}
+                    >
+                      {item.type === "carousel" && Array.isArray(item.images) && item.images.length > 0 ? (
+                        <Image src={item.images[0]} alt={item.title} fill sizes="(min-width: 1024px) 40vw, 90vw" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
+                      ) : hasEmbed ? (
+                        <iframe
+                          src={item.thumbnailUrl as string}
+                          title={item.title}
+                          className="h-full w-full"
+                          frameBorder="0"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        />
+                      ) : item.thumbnailUrl ? (
+                        <Image src={item.thumbnailUrl} alt={item.title} fill sizes="(min-width: 1024px) 40vw, 90vw" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-secondary">
+                          <Icon className="h-10 w-10 text-primary" />
+                        </div>
+                      )}
 
-                      {/* Subtle vignette overlay for thumbnails */}
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/0 via-black/0 to-black/20" />
-
-                      {/* Always-visible Play Button (YouTube-style) */}
-              {item.url && !isShortForm && item.type !== 'carousel' && (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div
-                            className="w-16 h-16 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center transition-all duration-300 cursor-pointer border-2 border-white/20 hover:border-white/40 hover:scale-110"
-                            onClick={() => handleVideoPreview(item)}
-                          >
-                            <Play className="h-8 w-8 text-white ml-1" />
-                          </div>
+                      {!hasEmbed && (
+                        <div className="pointer-events-none absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/55 via-transparent to-transparent p-4">
+                          <span className="timecode rounded bg-black/60 px-2 py-1 text-xs text-white">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-0 transition-[opacity,transform] duration-300 group-hover:scale-100 group-hover:opacity-100 scale-90 max-md:opacity-100">
+                            <Play className="ml-0.5 h-5 w-5 fill-current" />
+                          </span>
                         </div>
                       )}
                     </div>
 
-                    {/* Content */}
-                    <div className="p-6 bg-white/5 dark:bg-white/0 backdrop-blur-sm">
-                      <div className="flex items-center gap-2 mb-3">
-                        <Badge variant="secondary" className="bg-primary/15 text-primary hover:bg-primary/25 border border-white/10">
-                          <Icon className="h-3 w-3 mr-1" />
-                          {item.type === "youtube" ? "YouTube" : item.type === "short-form" ? "Short Form" : item.type === "carousel" ? "Carousel" : "Other"}
-                        </Badge>
+                    <div className="mt-4 flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="timecode flex items-center gap-1.5 text-xs uppercase text-primary">
+                          <Icon className="h-3.5 w-3.5" />
+                          {item.type === "youtube" ? "YouTube" : item.type === "short-form" ? "Short form" : item.type === "carousel" ? "Carousel" : "Other"}
+                        </p>
+                        <h3 className="mt-1.5 text-xl font-semibold leading-snug">{item.title}</h3>
+                        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
                       </div>
-                      <h3 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors line-clamp-1">
-                        {item.title}
-                      </h3>
-                      <p className="text-muted-foreground text-sm line-clamp-2 mb-4 leading-relaxed">
-                        {item.description}
-                      </p>
-                      {item.type === "other" || item.type === "carousel" || !item.url ? (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="group/btn w-full justify-between bg-white/0 hover:bg-white/10"
-                          onClick={() => handleVideoPreview(item)}
-                        >
-                          View Details
-                          <ArrowRight className="h-4 w-4 group-hover/btn:translate-x-1 transition-transform" />
-                        </Button>
-                      ) : (
-                        <Button asChild variant="ghost" size="sm" className="group/btn w-full justify-between bg-white/0 hover:bg-white/10">
-                          <a href={item.url} target="_blank" rel="noopener noreferrer">
-                            View Project
-                            <ArrowRight className="h-4 w-4 group-hover/btn:translate-x-1 transition-transform" />
-                          </a>
-                        </Button>
-                      )}
+                      <button
+                        onClick={open}
+                        className="mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border transition-[transform,background-color,border-color,color] duration-200 hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                        aria-label={`${isShortForm ? "Open" : "View"} ${item.title}`}
+                      >
+                        <ArrowRight className="h-4 w-4 -rotate-45" />
+                      </button>
                     </div>
-                  </Card>
+                  </article>
                 )
               })}
             </div>
           )}
-          </div>
         </div>
       </div>
 

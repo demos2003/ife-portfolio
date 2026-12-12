@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -154,218 +153,161 @@ export function ContactSection() {
   }
 
   return (
-    <section
-      id="contact"
-      className="relative py-20 md:py-32 overflow-hidden flex flex-col items-center"
-    >
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-10 left-20 w-40 h-40 bg-primary/5 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-20 right-10 w-56 h-56 bg-primary/8 rounded-full blur-3xl animate-float-delayed" />
-        <div className="absolute top-1/2 left-1/3 w-32 h-32 bg-primary/6 rounded-full blur-2xl animate-pulse-slow" />
-      </div>
-
-      <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-16 animate-fade-in-up">
-            <div className="flex items-center justify-center gap-4 mb-4">
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-balance">
-                Let&apos;s Work Together
-              </h2>
-              {isAuthenticated && (
-                <Dialog open={isEditing} onOpenChange={setIsEditing}>
-                  <DialogTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="opacity-50 hover:opacity-100"
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-2xl">
-                    <DialogHeader>
-                      <DialogTitle>Edit Contact Information</DialogTitle>
-                    </DialogHeader>
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                      <div className="grid gap-4">
-                        <div>
-                          <Label htmlFor="email">Email Address</Label>
-                          <Input
-                            id="email"
-                            type="email"
-                            value={editForm.email}
-                            onChange={(e) =>
-                              setEditForm((prev) => ({
-                                ...prev,
-                                email: e.target.value,
-                              }))
-                            }
-                            placeholder="your.email@example.com"
-                            required
-                          />
+    <section id="contact" className="relative overflow-hidden bg-primary text-primary-foreground">
+      <div className="container mx-auto px-4 py-24 sm:px-6 md:py-36 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex items-start justify-between gap-4">
+            <h2 className="display text-[clamp(3.6rem,12vw,11rem)] text-balance">
+              Let&apos;s work together
+            </h2>
+                {isAuthenticated && (
+                  <Dialog open={isEditing} onOpenChange={setIsEditing}>
+                    <DialogTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10"
+                        aria-label="Edit contact information"
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl">
+                      <DialogHeader>
+                        <DialogTitle>Edit Contact Information</DialogTitle>
+                      </DialogHeader>
+                      <form onSubmit={handleSubmit} className="space-y-6">
+                        <div className="grid gap-4">
+                          <div>
+                            <Label htmlFor="email">Email Address</Label>
+                            <Input
+                              id="email"
+                              type="email"
+                              value={editForm.email}
+                              onChange={(e) =>
+                                setEditForm((prev) => ({
+                                  ...prev,
+                                  email: e.target.value,
+                                }))
+                              }
+                              placeholder="your.email@example.com"
+                              required
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="phone">Phone Number</Label>
+                            <Input
+                              id="phone"
+                              type="tel"
+                              value={editForm.phone}
+                              onChange={(e) =>
+                                setEditForm((prev) => ({
+                                  ...prev,
+                                  phone: e.target.value,
+                                }))
+                              }
+                              placeholder="+1 (555) 123-4567"
+                              required
+                            />
+                          </div>
                         </div>
-                        <div>
-                          <Label htmlFor="phone">Phone Number</Label>
-                          <Input
-                            id="phone"
-                            type="tel"
-                            value={editForm.phone}
-                            onChange={(e) =>
-                              setEditForm((prev) => ({
-                                ...prev,
-                                phone: e.target.value,
-                              }))
-                            }
-                            placeholder="+1 (555) 123-4567"
-                            required
-                          />
-                        </div>
-                      </div>
 
-                      <div className="flex justify-end gap-2">
-                        <Button
-                          variant="outline"
-                          onClick={() => setIsEditing(false)}
-                        >
-                          Cancel
-                        </Button>
-                        <Button type="submit">Save Changes</Button>
-                      </div>
-                    </form>
-                  </DialogContent>
-                </Dialog>
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            variant="outline"
+                            onClick={() => setIsEditing(false)}
+                          >
+                            Cancel
+                          </Button>
+                          <Button type="submit">Save Changes</Button>
+                        </div>
+                      </form>
+                    </DialogContent>
+                  </Dialog>
+                )}
+          </div>
+          <p className="mt-8 max-w-xl text-lg md:text-xl">
+            Ready to bring your vision to life? Let&apos;s discuss your next project.
+          </p>
+
+          <div className="mt-14 grid gap-px overflow-hidden rounded-2xl bg-primary-foreground/25 md:grid-cols-[1.6fr_1fr_1fr]">
+            <div className="bg-primary p-8 md:p-10">
+              <p className="timecode text-xs uppercase text-primary-foreground/70">Email</p>
+              {content.email ? (
+                <a
+                  href={`mailto:${content.email}`}
+                  className="mt-3 block break-all text-2xl font-semibold underline decoration-primary-foreground/40 underline-offset-[6px] transition-[text-decoration-color] hover:decoration-primary-foreground md:text-3xl"
+                >
+                  {content.email}
+                </a>
+              ) : (
+                <p className="mt-3 text-primary-foreground/70">Email not configured</p>
               )}
             </div>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto text-balance">
-              Ready to bring your vision to life? Let&apos;s discuss your next
-              project.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-12">
-            {/* Email Card */}
-            <Card className="py-8 px-4 text-center hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-card/50 backdrop-blur-sm animate-scale-in flex flex-col justify-between">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-6 mx-auto">
-                <Mail className="h-8 w-8" />
-              </div>
-              <div className="flex-1 flex flex-col justify-center">
-                <h3 className="text-xl font-semibold mb-2">Email</h3>
-                <p className="text-muted-foreground mb-4">
-                  Drop me a message anytime
-                </p>
-              </div>
-              {content.email ? (
-                <Button asChild variant="outline" className="w-full">
-                  <a href={`mailto:${content.email}`}>{content.email}</a>
-                </Button>
-              ) : (
-                <p className="text-muted-foreground">Email not configured</p>
-              )}
-            </Card>
-
-            {/* Phone Card */}
-            <Card
-              className="py-8 px-4 text-center hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-card/50 backdrop-blur-sm animate-scale-in flex flex-col justify-between"
-              style={{ animationDelay: "100ms" }}
-            >
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-6 mx-auto">
-                <Phone className="h-8 w-8" />
-              </div>
-              <div className="flex-1 flex flex-col justify-center">
-                <h3 className="text-xl font-semibold mb-2">Phone</h3>
-                <p className="text-muted-foreground mb-4">
-                  Let&apos;s have a quick chat
-                </p>
-              </div>
+            <div className="bg-primary p-8 md:p-10">
+              <p className="timecode text-xs uppercase text-primary-foreground/70">WhatsApp</p>
               {content.phone ? (
-                <Button asChild variant="outline" className="w-full">
-                  <a href={`https://wa.me/${content.phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">
-                    <Phone className="h-4 w-4 mr-2" />
-                    WhatsApp
-                  </a>
-                </Button>
+                <a
+                  href={`https://wa.me/${content.phone.replace(/\D/g, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-2 text-2xl font-semibold underline decoration-primary-foreground/40 underline-offset-[6px] transition-[text-decoration-color] hover:decoration-primary-foreground"
+                >
+                  <Phone className="h-5 w-5" />
+                  Message me
+                </a>
               ) : (
-                <p className="text-muted-foreground">Phone not configured</p>
+                <p className="mt-3 text-primary-foreground/70">Phone not configured</p>
               )}
-            </Card>
-
-            {/* Rate Card */}
-            <Card
-              className="py-8 px-4 text-center hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-card/50 backdrop-blur-sm animate-scale-in flex flex-col justify-between"
-              style={{ animationDelay: "200ms" }}
-            >
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-6 mx-auto">
-                <Download className="h-8 w-8" />
+            </div>
+            <div className="bg-primary p-8 md:p-10">
+              <p className="timecode text-xs uppercase text-primary-foreground/70">Rate card</p>
+              <div className="mt-3">
+                {content.rateCardNigeriaUrl || content.rateCardInternationalUrl ? (
+                  <Dialog open={isRateCardChoiceOpen} onOpenChange={setIsRateCardChoiceOpen}>
+                    <DialogTrigger asChild>
+                      <Button variant="outline" className="h-12 rounded-full border-primary-foreground/40 bg-transparent px-6 text-base font-semibold text-primary-foreground hover:bg-primary-foreground hover:text-primary">
+                        <Download className="h-4 w-4 mr-2" />
+                        Download rate card
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-sm">
+                      <DialogHeader>
+                        <DialogTitle>Which rate card?</DialogTitle>
+                      </DialogHeader>
+                      <div className="flex flex-col gap-2">
+                        {content.rateCardNigeriaUrl && (
+                          <Button onClick={handleDownloadRateCardNigeria}>
+                            <Download className="h-4 w-4 mr-2" />
+                            Nigerian
+                          </Button>
+                        )}
+                        {content.rateCardInternationalUrl && (
+                          <Button onClick={handleDownloadRateCardInternational}>
+                            <Download className="h-4 w-4 mr-2" />
+                            International
+                          </Button>
+                        )}
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                ) : (
+                  <p className="text-sm text-primary-foreground/70">Rate card coming soon</p>
+                )}
               </div>
-              <div className="flex-1 flex flex-col justify-center">
-                <h3 className="text-xl font-semibold mb-2">Rate Card</h3>
-                <p className="text-muted-foreground mb-4">
-                  View my pricing & services
-                </p>
-              </div>
-              {content.rateCardNigeriaUrl || content.rateCardInternationalUrl ? (
-                <Dialog open={isRateCardChoiceOpen} onOpenChange={setIsRateCardChoiceOpen}>
-                  <DialogTrigger asChild>
-                    <Button className="w-full">
-                      <Download className="h-4 w-4 mr-2" />
-                      Download Rate Card
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-sm">
-                    <DialogHeader>
-                      <DialogTitle>Which rate card?</DialogTitle>
-                    </DialogHeader>
-                    <div className="flex flex-col gap-2">
-                      {content.rateCardNigeriaUrl && (
-                        <Button onClick={handleDownloadRateCardNigeria}>
-                          <Download className="h-4 w-4 mr-2" />
-                          Nigerian
-                        </Button>
-                      )}
-                      {content.rateCardInternationalUrl && (
-                        <Button onClick={handleDownloadRateCardInternational}>
-                          <Download className="h-4 w-4 mr-2" />
-                          International
-                        </Button>
-                      )}
-                    </div>
-                  </DialogContent>
-                </Dialog>
-              ) : (
-                <p className="text-muted-foreground">Rate card not uploaded</p>
-              )}
-            </Card>
+            </div>
           </div>
 
-          {/* Call to Action */}
-          <div className="text-center animate-fade-in-up">
-            <Card className="p-8 bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
-              <h3 className="text-2xl font-semibold mb-4">
-                Ready to Start Your Project?
-              </h3>
-              <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-                Whether you need video editing, content strategy, or creative
-                direction, I&apos;m here to help bring your vision to life.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                {content.email && (
-                  <Button asChild size="lg">
-                    <a href={`mailto:${content.email}`}>
-                      <Mail className="h-4 w-4 mr-2" />
-                      Send Message
-                    </a>
-                  </Button>
-                )}
-                {content.phone && (
-                  <Button asChild variant="outline" size="lg">
-                    <a href={`https://wa.me/${content.phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">
-                      <Phone className="h-4 w-4 mr-2" />
-                      WhatsApp
-                    </a>
-                  </Button>
-                )}
-              </div>
-            </Card>
+          <div className="mt-8 flex flex-wrap gap-3">
+            {content.email && (
+              <a
+                href={`mailto:${content.email}`}
+                className="inline-flex h-14 items-center gap-2 rounded-full bg-primary-foreground px-8 text-base font-semibold text-primary transition-[transform,filter] duration-200 hover:-translate-y-0.5 hover:brightness-125 active:translate-y-0 active:scale-[0.98]"
+              >
+                <Mail className="h-5 w-5" />
+                Send a message
+              </a>
+            )}
           </div>
         </div>
       </div>

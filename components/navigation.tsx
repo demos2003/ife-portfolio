@@ -1,129 +1,90 @@
 "use client"
 import { useState, useEffect } from "react"
 import Image from "next/image"
+import { usePathname, useRouter } from "next/navigation"
 import { Menu, X } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { ThemeToggle } from "@/components/theme-toggle"
+
+const links = [
+  { id: "about", label: "About" },
+  { id: "work", label: "Work" },
+  { id: "contact", label: "Rate card" },
+]
 
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false)
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
+  const pathname = usePathname()
+  const router = useRouter()
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20)
-    }
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
+    const onScroll = () => setIsScrolled(window.scrollY > 20)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId)
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" })
-      setIsMobileMenuOpen(false)
-    }
+  const go = (id: string) => {
+    setIsOpen(false)
+    const el = document.getElementById(id)
+    if (el) el.scrollIntoView({ behavior: "smooth" })
+    else router.push(`/#${id}`)
   }
+
+  const linkCls =
+    "relative text-sm font-medium text-foreground/75 transition-colors hover:text-foreground after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:scale-x-100"
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? "bg-background/80 backdrop-blur-lg border-b border-border" : "bg-transparent"
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300 ${
+        isScrolled || isOpen ? "border-b border-border bg-background/85 backdrop-blur-md" : "border-b border-transparent"
       }`}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 md:h-20">
+        <div className="flex h-16 items-center justify-between md:h-20">
           <button
-            onClick={() => scrollToSection("hero")}
-            className="flex items-center gap-2 text-xl md:text-2xl font-serif font-bold text-primary transition-colors hover:opacity-80"
+            onClick={() => (pathname === "/" ? window.scrollTo({ top: 0, behavior: "smooth" }) : router.push("/"))}
+            className="flex items-center"
+            aria-label="Ife's EditRoom, back to top"
           >
-            <Image
-              src="/ifes-editroom.png"
-              alt="Ife's EditRoom"
-              width={200}
-              height={80}
-              className="h-16 w-auto md:h-20"
-            />
+            <Image src="/ifes-editroom.png" alt="Ife's EditRoom" width={200} height={80} className="h-12 w-auto md:h-14" priority />
           </button>
 
-          {/* Desktop Navigation - Removed Admin link, changed to anchor links */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden items-center gap-9 md:flex">
+            {links.map((l) => (
+              <button key={l.id} onClick={() => go(l.id)} className={linkCls}>
+                {l.label}
+              </button>
+            ))}
             <button
-              onClick={() => scrollToSection("hero")}
-              className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors"
+              onClick={() => go("contact")}
+              className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-[transform,filter] duration-200 hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 active:scale-[0.98]"
             >
-              Home
+              Hire me
             </button>
-            <button
-              onClick={() => scrollToSection("about")}
-              className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors"
-            >
-              About
-            </button>
-            <button
-              onClick={() => scrollToSection("work")}
-              className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors"
-            >
-              Work
-            </button>
-            <button
-              onClick={() => scrollToSection("contact")}
-              className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors"
-            >
-              Contact Me
-            </button>
-             <button
-              onClick={() => scrollToSection("contact")}
-              className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors"
-            >
-              Rate Card
-            </button>
-            {/* <ThemeToggle /> */}
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center gap-2">
-            <ThemeToggle />
-            <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
-              {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </Button>
-          </div>
+          <button
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full md:hidden"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-expanded={isOpen}
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+          >
+            {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
         </div>
 
-        {/* Mobile Navigation - Removed Admin link, changed to anchor links */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden py-4 animate-fade-in">
-            <div className="flex flex-col gap-4">
-              <button
-                onClick={() => scrollToSection("hero")}
-                className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors text-left"
-              >
-                Home
-              </button>
-              <button
-                onClick={() => scrollToSection("about")}
-                className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors text-left"
-              >
-                About
-              </button>
-              <button
-                onClick={() => scrollToSection("work")}
-                className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors text-left"
-              >
-                Work
-              </button>
-              <button
-                onClick={() => scrollToSection("contact")}
-                className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors text-left"
-              >
-                Contact Me
-              </button>
-               <button
-                onClick={() => scrollToSection("contact")}
-                className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors text-left"
-              >
-                Rate Card
-              </button>
+        {isOpen && (
+          <div className="animate-fade-in pb-8 pt-2 md:hidden">
+            <div className="flex flex-col">
+              {[...links, { id: "contact", label: "Hire me" }].map((l, i) => (
+                <button
+                  key={l.label}
+                  onClick={() => go(l.id)}
+                  className="display border-b border-border py-4 text-left text-5xl transition-colors hover:text-primary"
+                >
+                  {l.label}
+                </button>
+              ))}
             </div>
           </div>
         )}

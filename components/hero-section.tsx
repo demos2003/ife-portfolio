@@ -1,106 +1,164 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
-import { ArrowRight, Instagram } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { ArrowDownRight, Instagram } from "lucide-react"
+import { api } from "@/lib/api-client"
+import type { WorkItem } from "@/lib/types"
+
+const LOOP_MS = 12000
+const FPS = 25
+
+// Decorative edit timeline: [start %, width %, tone]
+const TRACKS: { label: string; video?: boolean; clips: [number, number, "pink" | "ink" | "dim"][] }[] = [
+  { label: "V2", video: true, clips: [[6, 14, "dim"], [26, 9, "pink"], [52, 18, "dim"], [78, 12, "ink"]] },
+  { label: "V1", video: true, clips: [[0, 22, "ink"], [23, 17, "dim"], [41, 26, "ink"], [68, 10, "pink"], [79, 21, "dim"]] },
+  { label: "A1", clips: [[0, 38, "dim"], [40, 31, "dim"], [72, 28, "dim"]] },
+]
+
+const toneClass = {
+  pink: "bg-primary text-primary-foreground",
+  ink: "bg-foreground/90 text-background",
+  dim: "bg-foreground/10 text-foreground/50",
+}
+
+function pad(n: number) {
+  return String(n).padStart(2, "0")
+}
 
 export function HeroSection() {
-  const [isVisible, setIsVisible] = useState(false)
+  const headRef = useRef<HTMLDivElement>(null)
+  const timeRef = useRef<HTMLSpanElement>(null)
+  const tracksRef = useRef<HTMLDivElement>(null)
+  const [thumbs, setThumbs] = useState<string[]>([])
 
+  // Real thumbnails from the portfolio feed the timeline clips
   useEffect(() => {
-    setIsVisible(true)
+    api
+      .get<WorkItem[]>("/api/work")
+      .then((items) => {
+        const urls = items
+          .map((i) => (i.type === "carousel" ? i.images?.[0] : i.thumbnailUrl))
+          .filter((u): u is string => !!u && !u.includes("embed") && !u.includes("instagram.com"))
+        setThumbs(Array.from(new Set(urls)).slice(0, 12))
+      })
+      .catch(() => {})
   }, [])
 
-  const scrollToWork = () => {
-    const element = document.getElementById("work")
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" })
-    }
-  }
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let raf = 0
+    const start = performance.now()
 
+    const tick = (now: number) => {
+      const t = reduce ? 0 : (now - start) % LOOP_MS
+      const pct = (t / LOOP_MS) * 100
+      if (headRef.current) headRef.current.style.left = `${pct}%`
+      // Light up the video clips the playhead is currently over
+      tracksRef.current?.querySelectorAll<HTMLElement>("[data-clip]").forEach((el) => {
+        const l = parseFloat(el.dataset.l ?? "0")
+        const w = parseFloat(el.dataset.w ?? "0")
+        const on = pct >= l && pct < l + w ? "true" : "false"
+        if (el.dataset.active !== on) el.dataset.active = on
+      })
+      if (timeRef.current) {
+        const secs = Math.floor(t / 1000)
+        const frames = Math.floor(((t % 1000) / 1000) * FPS)
+        timeRef.current.textContent = `00:00:${pad(secs)}:${pad(frames)}`
+      }
+      if (!reduce) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+
+  const scrollToWork = () => document.getElementById("work")?.scrollIntoView({ behavior: "smooth" })
 
   return (
-    <section id="hero" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/10" />
+    <section id="hero" className="relative flex min-h-[100svh] flex-col overflow-hidden pt-24 md:pt-28">
+      <div className="frame-grid pointer-events-none absolute inset-0" aria-hidden />
 
-      <div className="absolute top-20 left-10 w-64 h-64 bg-primary/10 rounded-full blur-3xl animate-float" />
-      <div className="absolute bottom-20 right-10 w-96 h-96 bg-primary/15 rounded-full blur-3xl animate-float-delayed" />
-      <div className="absolute top-1/2 left-1/4 w-48 h-48 bg-accent/20 rounded-full blur-2xl animate-pulse-slow" />
-      <div className="absolute top-1/3 right-1/3 w-72 h-72 bg-primary/8 rounded-full blur-3xl animate-wave" />
-      <div className="absolute bottom-1/4 left-1/2 w-56 h-56 bg-primary/12 rounded-full blur-2xl animate-rotate-slow" />
+      <div className="container mx-auto relative z-10 flex flex-1 flex-col justify-center px-4 sm:px-6 lg:px-8">
+        <div className="rise mb-6 flex items-center gap-3 text-xs text-muted-foreground md:text-sm" style={{ ["--i" as string]: 0 }}>
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-primary" aria-hidden />
+          <span className="timecode uppercase">Rec · Video editor &amp; content strategist</span>
+        </div>
 
-      <div className="absolute inset-0 opacity-30">
-        <div className="absolute top-1/4 right-1/4 w-32 h-32 border-2 border-primary/20 rotate-45 animate-spin-slow" />
-        <div className="absolute bottom-1/3 left-1/3 w-24 h-24 border-2 border-primary/30 rounded-full animate-ping-slow" />
-        <div className="absolute top-1/2 right-1/2 w-20 h-20 border-2 border-primary/25 animate-rotate-slow" />
-        <div className="absolute bottom-1/4 right-1/4 w-16 h-16 bg-primary/10 rounded-lg animate-wave" />
-        <div className="absolute top-3/4 left-1/4 w-28 h-28 border-2 border-primary/15 rounded-full animate-pulse-slow" />
-      </div>
+        <h1 className="display text-[clamp(3.4rem,13.5vw,12rem)] text-balance">
+          <span className="rise block" style={{ ["--i" as string]: 1 }}>
+            Crafting stories
+          </span>
+          <span className="rise block" style={{ ["--i" as string]: 2 }}>
+            through <span className="text-primary">video</span>
+          </span>
+        </h1>
 
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/5 w-2 h-2 bg-primary rounded-full animate-ping-slow" />
-        <div className="absolute top-2/3 right-1/4 w-3 h-3 bg-primary/70 rounded-full animate-pulse-slow" />
-        <div className="absolute bottom-1/3 left-2/3 w-2 h-2 bg-primary/80 rounded-full animate-float" />
-        <div className="absolute top-1/2 right-1/3 w-2 h-2 bg-primary/60 rounded-full animate-float-delayed" />
-      </div>
-
-      <div className="container relative z-10 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto text-center">
-          <div
-            className={`transition-all duration-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
-          >
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold text-balance mb-6 leading-tight">
-              Crafting Stories Through{" "}
-              <span className="text-primary relative inline-block">
-                Video
-                <svg
-                  className="absolute -bottom-2 left-0 w-full"
-                  height="12"
-                  viewBox="0 0 200 12"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M2 10C50 2 150 2 198 10"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    className="text-primary/40"
-                  />
-                </svg>
-              </span>
-            </h1>
-          </div>
-
-          <div
-            className={`transition-all duration-1000 delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
-          >
-            <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground text-balance mb-8 leading-relaxed max-w-2xl mx-auto">
-              Video Editor & Content Strategist specializing in creating engaging content that resonates and converts
-            </p>
-          </div>
-
-          <div
-            className={`flex flex-col sm:flex-row items-center justify-center gap-4 transition-all duration-1000 delay-300 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}
-          >
-            <Button onClick={scrollToWork} size="lg" className="group text-base px-8">
-              View My Work
-              <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-            </Button>
-            <Button asChild variant="outline" size="lg" className="text-base px-8 bg-transparent">
-              <a href="https://www.instagram.com/ifeseditroom?igsh=eGxuMWk0NzdkN3N5&utm_source=qr" target="_blank" rel="noopener noreferrer">
-                <Instagram className="mr-2 h-5 w-5" />
-                View my IG
-              </a>
-            </Button>
+        <div className="rise mt-8 grid gap-8 md:mt-12 md:grid-cols-[1fr_auto] md:items-end" style={{ ["--i" as string]: 3 }}>
+          <p className="max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
+            Video Editor &amp; Content Strategist specializing in creating engaging content that resonates and converts.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={scrollToWork}
+              className="group inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 text-base font-semibold text-primary-foreground transition-[transform,filter] duration-200 hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 active:scale-[0.98]"
+            >
+              View my work
+              <ArrowDownRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+            </button>
+            <a
+              href="https://www.instagram.com/ifeseditroom?igsh=eGxuMWk0NzdkN3N5&utm_source=qr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-12 items-center gap-2 rounded-full border border-foreground/25 px-7 text-base font-semibold transition-[transform,background-color,border-color] duration-200 hover:-translate-y-0.5 hover:border-foreground/60 hover:bg-foreground/5 active:translate-y-0 active:scale-[0.98]"
+            >
+              <Instagram className="h-5 w-5" />
+              View my IG
+            </a>
           </div>
         </div>
       </div>
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-        <div className="w-6 h-10 border-2 border-foreground/20 rounded-full flex items-start justify-center p-2">
-          <div className="w-1.5 h-3 bg-primary rounded-full animate-pulse" />
+      {/* Timeline: the edit room, always rolling */}
+      <div className="relative z-10 mt-10 border-t border-border bg-background/60 md:mt-14" aria-hidden>
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="timecode flex items-center justify-between py-3 text-xs text-muted-foreground">
+            <span ref={timeRef}>00:00:00:00</span>
+            <span>25 fps</span>
+          </div>
+          <div className="relative pb-6">
+            <div ref={tracksRef} className="space-y-1.5">
+              {TRACKS.map((track, ti) => (
+                <div key={track.label} className="flex items-center gap-3">
+                  <span className="timecode w-6 shrink-0 text-[10px] text-muted-foreground">{track.label}</span>
+                  <div className={`relative flex-1 ${track.video && thumbs.length ? "h-14 md:h-20" : "h-7 md:h-9"}`}>
+                    {track.clips.map(([left, width, tone], i) => {
+                      const img = track.video && thumbs.length ? thumbs[(TRACKS.slice(0, ti).reduce((n, t) => n + (t.video ? t.clips.length : 0), 0) + i) % thumbs.length] : null
+                      return (
+                        <div
+                          key={i}
+                          {...(track.video ? { "data-clip": "", "data-l": left, "data-w": width - 0.6, "data-active": "false" } : {})}
+                          className={`absolute top-0 h-full overflow-hidden rounded-[3px] ${img ? "bg-secondary" : toneClass[tone]} ${
+                            track.video
+                              ? "transition-[filter,box-shadow] duration-200 [filter:brightness(0.5)_saturate(0.6)] data-[active=true]:z-10 data-[active=true]:[filter:none] data-[active=true]:ring-2 data-[active=true]:ring-primary"
+                              : ""
+                          }`}
+                          style={{
+                            left: `${left}%`,
+                            width: `${width - 0.6}%`,
+                            ...(img ? { backgroundImage: `url("${img}")`, backgroundSize: "cover", backgroundPosition: "center" } : {}),
+                          }}
+                        />
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="pointer-events-none absolute inset-y-0 left-9 right-0 z-20">
+              <div ref={headRef} className="absolute -top-1 bottom-5 w-px bg-primary">
+                <span className="absolute -left-[5px] -top-1 h-2.5 w-[11px] bg-primary [clip-path:polygon(0_0,100%_0,50%_100%)]" />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

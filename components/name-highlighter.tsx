@@ -17,7 +17,7 @@ export function NameHighlighter({ text }: NameHighlighterProps) {
       {parts.map((part, index) => {
         if (part.match(pattern)) {
           return (
-            <span key={index} className="text-pink-500 font-bold text-[30px]">
+            <span key={index} className="text-primary font-semibold">
               {part}
             </span>
           )
