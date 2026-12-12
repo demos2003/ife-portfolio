@@ -28,6 +28,7 @@ function pad(n: number) {
 export function HeroSection() {
   const headRef = useRef<HTMLDivElement>(null)
   const timeRef = useRef<HTMLSpanElement>(null)
+  const tracksRef = useRef<HTMLDivElement>(null)
   const [thumbs, setThumbs] = useState<string[]>([])
 
   // Real thumbnails from the portfolio feed the timeline clips
@@ -52,6 +53,13 @@ export function HeroSection() {
       const t = reduce ? 0 : (now - start) % LOOP_MS
       const pct = (t / LOOP_MS) * 100
       if (headRef.current) headRef.current.style.left = `${pct}%`
+      // Light up the video clips the playhead is currently over
+      tracksRef.current?.querySelectorAll<HTMLElement>("[data-clip]").forEach((el) => {
+        const l = parseFloat(el.dataset.l ?? "0")
+        const w = parseFloat(el.dataset.w ?? "0")
+        const on = pct >= l && pct < l + w ? "true" : "false"
+        if (el.dataset.active !== on) el.dataset.active = on
+      })
       if (timeRef.current) {
         const secs = Math.floor(t / 1000)
         const frames = Math.floor(((t % 1000) / 1000) * FPS)
@@ -117,7 +125,7 @@ export function HeroSection() {
             <span>25 fps</span>
           </div>
           <div className="relative pb-6">
-            <div className="space-y-1.5">
+            <div ref={tracksRef} className="space-y-1.5">
               {TRACKS.map((track, ti) => (
                 <div key={track.label} className="flex items-center gap-3">
                   <span className="timecode w-6 shrink-0 text-[10px] text-muted-foreground">{track.label}</span>
@@ -127,22 +135,25 @@ export function HeroSection() {
                       return (
                         <div
                           key={i}
-                          className={`absolute top-0 h-full overflow-hidden rounded-[3px] ${img ? "bg-secondary" : toneClass[tone]} ${img && tone === "pink" ? "ring-2 ring-primary" : ""}`}
+                          {...(track.video ? { "data-clip": "", "data-l": left, "data-w": width - 0.6, "data-active": "false" } : {})}
+                          className={`absolute top-0 h-full overflow-hidden rounded-[3px] ${img ? "bg-secondary" : toneClass[tone]} ${
+                            track.video
+                              ? "transition-[filter,box-shadow] duration-200 [filter:brightness(0.5)_saturate(0.6)] data-[active=true]:z-10 data-[active=true]:[filter:none] data-[active=true]:ring-2 data-[active=true]:ring-primary"
+                              : ""
+                          }`}
                           style={{
                             left: `${left}%`,
                             width: `${width - 0.6}%`,
                             ...(img ? { backgroundImage: `url("${img}")`, backgroundSize: "cover", backgroundPosition: "center" } : {}),
                           }}
-                        >
-                          {img && <div className="absolute inset-0 bg-black/25" />}
-                        </div>
+                        />
                       )
                     })}
                   </div>
                 </div>
               ))}
             </div>
-            <div className="pointer-events-none absolute inset-y-0 left-9 right-0">
+            <div className="pointer-events-none absolute inset-y-0 left-9 right-0 z-20">
               <div ref={headRef} className="absolute -top-1 bottom-5 w-px bg-primary">
                 <span className="absolute -left-[5px] -top-1 h-2.5 w-[11px] bg-primary [clip-path:polygon(0_0,100%_0,50%_100%)]" />
               </div>
