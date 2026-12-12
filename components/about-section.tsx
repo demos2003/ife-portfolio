@@ -173,19 +173,14 @@ export function AboutSection() {
   }
 
   return (
-    <section id="about" className="relative py-20 md:py-32 overflow-hidden flex flex-col items-center">
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-10 right-20 w-40 h-40 bg-primary/5 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-20 left-10 w-56 h-56 bg-primary/8 rounded-full blur-3xl animate-float-delayed" />
-        <div className="absolute top-1/2 right-1/3 w-32 h-32 bg-primary/6 rounded-full blur-2xl animate-pulse-slow" />
-      </div>
-
-      <div className="container px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16 animate-fade-in-up">
-            <div className="flex items-center justify-center gap-4 mb-4">
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-balance">
-                About Me
+    <section id="about" className="relative border-t border-border py-24 md:py-36">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+         <div className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <div className="flex items-center gap-4">
+              <h2 className="display text-[clamp(3.5rem,9vw,8rem)]">
+                About me
               </h2>
               {isAuthenticated && (
                 <Dialog open={isEditing} onOpenChange={setIsEditing}>
@@ -342,45 +337,40 @@ export function AboutSection() {
               )}
             </div>
 
-            {/* About Me Section */}
-            {content.aboutMe && (
-              <div className="mb-8 animate-fade-in-up">
-                <Card className="p-8 bg-card/50 backdrop-blur-sm border-border/50">
-                  <div className="prose prose-lg max-w-none text-muted-foreground leading-relaxed">
-                    {content.aboutMe.split('\n').map((paragraph, index) => (
-                      <p key={index} className="mb-4 last:mb-0">
-                        <NameHighlighter text={paragraph} />
-                      </p>
-                    ))}
-                  </div>
-                </Card>
-              </div>
-            )}
-
-            <p className="text-lg text-muted-foreground  mx-auto text-balance">
+            <p className="mt-8 max-w-md text-xl leading-relaxed text-foreground/80">
               <NameHighlighter text={content.description} />
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-            {content.skills.map((skill, index) => (
-              <Card
-                key={skill.title + index}
-                className="p-6 lg:p-8 hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border-border/50 bg-card/50 backdrop-blur-sm animate-scale-in group"
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-lg bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors duration-300">
-                    {React.createElement(getIconComponent(skill.icon), { className: "h-6 w-6" })}
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-xl font-semibold mb-2">{skill.title}</h3>
+          <div>
+            {content.aboutMe && (
+              <div className="space-y-6 text-xl leading-relaxed text-foreground/85 md:text-2xl md:leading-relaxed">
+                {content.aboutMe.split('\n').filter((x) => x.trim()).map((paragraph, index) => (
+                  <p key={index} className={index === 0 ? "text-2xl text-foreground md:text-3xl md:leading-snug" : ""}>
+                    <NameHighlighter text={paragraph} />
+                  </p>
+                ))}
+              </div>
+            )}
+
+            {content.skills.length > 0 && (
+              <ul className="mt-14 border-t border-border">
+                {content.skills.map((skill, index) => (
+                  <li
+                    key={skill.title + index}
+                    className="group grid gap-2 border-b border-border py-6 transition-colors duration-200 hover:bg-foreground/[0.03] sm:grid-cols-[auto_1fr] sm:gap-8"
+                  >
+                    <div className="flex items-center gap-3 sm:w-56">
+                      {React.createElement(getIconComponent(skill.icon), { className: "h-5 w-5 text-primary" })}
+                      <h3 className="text-lg font-semibold">{skill.title}</h3>
+                    </div>
                     <p className="text-muted-foreground leading-relaxed">{skill.description}</p>
-                  </div>
-                </div>
-              </Card>
-            ))}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
+         </div>
         </div>
       </div>
     </section>

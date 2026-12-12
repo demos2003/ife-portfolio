@@ -1,20 +1,16 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter, Playfair_Display } from "next/font/google"
+import { Big_Shoulders_Display } from "next/font/google"
 import { GeistMono } from "geist/font/mono"
+import { GeistSans } from "geist/font/sans"
 import { Analytics } from "@vercel/analytics/next"
 import { Suspense } from "react"
 import "./globals.css"
 
-const inter = Inter({
+const display = Big_Shoulders_Display({
   subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-})
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
+  weight: ["700", "800", "900"],
+  variable: "--font-display",
   display: "swap",
 })
 
@@ -75,7 +71,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable} ${GeistMono.variable} dark`}>
+    <html lang="en" className={`${display.variable} ${GeistSans.variable} ${GeistMono.variable} dark`}>
       <body className="font-sans antialiased">
         <Suspense fallback={null}>{children}</Suspense>
         <Analytics />
